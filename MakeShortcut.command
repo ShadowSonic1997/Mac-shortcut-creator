@@ -23,6 +23,15 @@ fi
 # Extract filename and remove extension for the app name
 FILENAME=$(basename "$FILE_PATH")
 APP_NAME="${FILENAME%.*}"
+EXT="${FILENAME##*.}"
+
+# Auto-fix execute permissions & quarantine for scripts
+if [[ "$EXT" == "command" || "$EXT" == "sh" || "$EXT" == "tool" ]]; then
+    echo ""
+    echo "Script detected (.$EXT). Setting executable permissions..."
+    chmod +x "$FILE_PATH"
+    xattr -d com.apple.quarantine "$FILE_PATH" 2>/dev/null
+fi
 
 echo ""
 read -p "Name for Launchpad app (press Enter for '$APP_NAME'): " CUSTOM_NAME
